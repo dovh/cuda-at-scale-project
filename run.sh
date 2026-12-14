@@ -1,10 +1,11 @@
 #!/bin/bash
-# download SIPI images (textures, misc, aerials, sequences) if not there yet, build and run
+# build and run on data/images (210 SIPI images, committed in the repo).
+# If the images are missing, download them from SIPI first.
 
-if [ ! -d data/images ]; then
+if ! ls data/images/*.tiff > /dev/null 2>&1; then
     mkdir -p data/images
     for vol in textures misc aerials sequences; do
-        curl -L -o data/$vol.tar.gz https://sipi.usc.edu/database/$vol.tar.gz
+        curl -fL -o data/$vol.tar.gz https://sipi.usc.edu/database/$vol.tar.gz || exit 1
         tar -xzf data/$vol.tar.gz -C data/images --strip-components=1
         rm data/$vol.tar.gz
     done
