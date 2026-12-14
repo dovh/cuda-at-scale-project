@@ -11,8 +11,8 @@ The program goes over all images in a folder and for each one runs on the GPU:
 Images are loaded and saved with FreeImage (converted to 8-bit gray first).
 The edge map of each image is saved as `<name>_edges.png`.
 
-Data: 141 images from the USC-SIPI database (https://sipi.usc.edu/database/):
-textures (64), misc (39) and aerials (38, up to 2250x2250).
+Data: 210 images from the USC-SIPI database (https://sipi.usc.edu/database/):
+textures (64), misc (39), aerials (38, up to 2250x2250) and sequences (69 video frames).
 `run.sh` downloads them into `data/images` on the first run.
 
 ## How to run
