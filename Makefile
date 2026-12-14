@@ -35,7 +35,10 @@
 NVCC = /usr/local/cuda/bin/nvcc
 CXX = g++
 CXXFLAGS = -std=c++11 -I/usr/local/cuda/include -Iinclude
-LDFLAGS = -L/usr/local/cuda/lib64 -lcudart -lnppc -lnppial -lnppicc -lnppidei -lnppif -lnppig -lnppim -lnppist -lnppisu -lnppitc
+LDFLAGS = -L/usr/local/cuda/lib64 -lcudart -lnppc -lnppial -lnppicc -lnppidei -lnppif -lnppig -lnppim -lnppist -lnppisu -lnppitc -lfreeimage
+
+TARGET = bin/edgeDetectionNPP
+SRC = src/edgeDetectionNPP.cpp
 
 # Define directories
 SRC_DIR = src

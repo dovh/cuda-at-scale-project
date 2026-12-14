@@ -4,3 +4,6 @@
 *.ptx
 *.cubin
 *.fatbin
+
+# downloaded data
+data/images/

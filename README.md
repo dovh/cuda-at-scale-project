@@ -2,6 +2,45 @@
 
 ## Overview
 
+Edge detection on a batch of images using the NPP library.
+The program goes over all images in a folder and for each one runs on the GPU:
+
+1. Gaussian blur 5x5 (`nppiFilterGaussBorder_8u_C1R`) to remove noise
+2. Canny edge detection (`nppiFilterCannyBorder_8u_C1R`, Sobel 3x3, L2 norm)
+
+Images are loaded and saved with FreeImage (converted to 8-bit gray first).
+The edge map of each image is saved as `<name>_edges.png`.
+
+Data: 141 images from the USC-SIPI database (https://sipi.usc.edu/database/):
+textures (64), misc (39) and aerials (38, up to 2250x2250).
+`run.sh` downloads them into `data/images` on the first run.
+
+## How to run
+
+```
+./run.sh
+```
+
+This downloads the data if needed, builds with `make` and runs:
+
+```
+./bin/edgeDetectionNPP --input data/images --output data/output [--low 72] [--high 256]
+```
+
+- `--input` folder with the images
+- `--output` folder for the edge maps
+- `--low`, `--high` Canny thresholds (default 72 / 256, as in the NVIDIA cannyEdgeDetectorNPP sample)
+
+The console output is saved to `data/output/log.txt`, one line per image with GPU time and % of edge pixels, and a total at the end.
+
+## Results
+
+TODO: GPU, number of images, total time from `data/output/log.txt`, and a couple of example images.
+
+## Lessons learned
+
+TODO
+
 ## Code Organization
 
 ```bin/```
