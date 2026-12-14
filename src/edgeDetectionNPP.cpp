@@ -143,8 +143,8 @@ int main(int argc, char *argv[])
 {
     std::string inputDir = "data/images";
     std::string outputDir = "data/output";
-    int low = 20;   // tuned on the SIPI images (NVIDIA sample uses 72 / 256)
-    int high = 60;
+    int low = 30;   // tuned on the SIPI images (NVIDIA sample uses 72 / 256)
+    int high = 90;
 
     for (int i = 1; i + 1 < argc; i += 2)
     {
