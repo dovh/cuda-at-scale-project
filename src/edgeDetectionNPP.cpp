@@ -143,8 +143,8 @@ int main(int argc, char *argv[])
 {
     std::string inputDir = "data/images";
     std::string outputDir = "data/output";
-    int low = 72;   // thresholds from the NVIDIA cannyEdgeDetectorNPP sample
-    int high = 256;
+    int low = 20;   // tuned on the SIPI images (NVIDIA sample uses 72 / 256)
+    int high = 60;
 
     for (int i = 1; i + 1 < argc; i += 2)
     {

@@ -24,12 +24,12 @@ They are stored in `data/images` (TIFF, read directly by FreeImage).
 This downloads the data if needed, builds with `make` and runs:
 
 ```
-./bin/edgeDetectionNPP --input data/images --output data/output [--low 72] [--high 256]
+./bin/edgeDetectionNPP --input data/images --output data/output [--low 20] [--high 60]
 ```
 
 - `--input` folder with the images
 - `--output` folder for the edge maps
-- `--low`, `--high` Canny thresholds (default 72 / 256, as in the NVIDIA cannyEdgeDetectorNPP sample)
+- `--low`, `--high` Canny thresholds (default 20 / 60; the NVIDIA cannyEdgeDetectorNPP sample uses 72 / 256, which misses most edges on these photos)
 
 The console output is saved to `data/output/log.txt`, one line per image with GPU time and % of edge pixels, and a total at the end.
 
