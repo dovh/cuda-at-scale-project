@@ -33,6 +33,10 @@ This downloads the data if needed, builds with `make` and runs:
 
 The console output is saved to `data/output/log.txt`, one line per image with GPU time and % of edge pixels, and a total at the end.
 
+Before the loop the first image is processed once as a warm-up and not counted:
+the first CUDA/NPP calls have a one-time setup cost (422 ms for the first 512x512
+image on the L4, 0.12 ms for the next one of the same size).
+
 ## Results
 
 TODO: GPU, number of images, total time from `data/output/log.txt`, and a couple of example images.

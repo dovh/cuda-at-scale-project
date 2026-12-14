@@ -183,6 +183,29 @@ int main(int argc, char *argv[])
            files.size(), inputDir.c_str(), low, high);
 
     FreeImage_Initialise();
+
+    // warm-up: the first CUDA/NPP calls pay a one-time setup cost (about
+    // 420 ms on the L4 vs 0.12 ms for the same image afterwards), so run the
+    // first image once untimed before the real loop
+    {
+        std::string path = inputDir + "/" + files[0];
+        FIBITMAP *bitmap = FreeImage_Load(FreeImage_GetFileType(path.c_str(), 0),
+                                          path.c_str(), 0);
+        if (bitmap != NULL)
+        {
+            FIBITMAP *gray = FreeImage_ConvertToGreyscale(bitmap);
+            FIBITMAP *edges = FreeImage_Allocate(FreeImage_GetWidth(gray),
+                                                 FreeImage_GetHeight(gray), 8);
+            float edgePercent = 0;
+            float ms = detectEdges(gray, edges, (Npp16s)low, (Npp16s)high,
+                                   &edgePercent);
+            printf("Warm-up on %s: %.3f ms (not counted)\n\n", files[0].c_str(), ms);
+            FreeImage_Unload(edges);
+            FreeImage_Unload(gray);
+            FreeImage_Unload(bitmap);
+        }
+    }
+
     float totalMs = 0;
     long totalPixels = 0;
     int done = 0;
