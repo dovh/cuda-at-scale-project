@@ -1,7 +1,7 @@
 // Batch edge detection with NPP.
 // For every image in the input folder: load as 8-bit gray (FreeImage),
-// Gaussian blur 5x5 and Canny edge detection on the GPU (NPP),
-// save the edge map as PNG.
+// Gaussian blur 5x5 and Canny edge detection on the GPU (NPP) with our own
+// hysteresis step, save the edge map as PNG.
 //
 // Usage: edgeDetectionNPP --input <dir> --output <dir> [--low N] [--high N]
 
@@ -67,6 +67,9 @@ std::vector<std::string> listImages(const std::string &dir)
     return files;
 }
 
+// Max length (in pixels) a weak edge can be followed from a strong pixel.
+const int kHysteresisSteps = 32;
+
 // Runs blur + Canny on one image. Returns GPU time in ms, sets edgePercent.
 float detectEdges(FIBITMAP *gray, FIBITMAP *edges, Npp16s low, Npp16s high,
                   float *edgePercent)
@@ -80,6 +83,8 @@ float detectEdges(FIBITMAP *gray, FIBITMAP *edges, Npp16s low, Npp16s high,
     Npp8u *dSrc = nppiMalloc_8u_C1(width, height, &step);
     Npp8u *dBlur = nppiMalloc_8u_C1(width, height, &step);
     Npp8u *dEdges = nppiMalloc_8u_C1(width, height, &step);
+    Npp8u *dWeak = nppiMalloc_8u_C1(width, height, &step);
+    Npp8u *dTmp = nppiMalloc_8u_C1(width, height, &step);
 
     int bufferSize = 0;
     checkNpp(nppiFilterCannyBorderGetBufferSize(size, &bufferSize),
@@ -103,12 +108,31 @@ float detectEdges(FIBITMAP *gray, FIBITMAP *edges, Npp16s low, Npp16s high,
                                           NPP_BORDER_REPLICATE),
              "nppiFilterGaussBorder_8u_C1R");
 
-    checkNpp(nppiFilterCannyBorder_8u_C1R(dBlur, step, size, offset, dEdges,
+    // NPP Canny keeps almost no weak pixels (low < gradient < high), so edges
+    // come out broken. Run it twice, as weak map (low/low) and strong seeds
+    // (high/high), and do the hysteresis ourselves: grow the seeds along the
+    // weak map with dilate 3x3 + AND.
+    checkNpp(nppiFilterCannyBorder_8u_C1R(dBlur, step, size, offset, dWeak,
                                           step, size, NPP_FILTER_SOBEL,
-                                          NPP_MASK_SIZE_3_X_3, low, high,
+                                          NPP_MASK_SIZE_3_X_3, low, low,
                                           nppiNormL2, NPP_BORDER_REPLICATE,
                                           dBuffer),
-             "nppiFilterCannyBorder_8u_C1R");
+             "nppiFilterCannyBorder_8u_C1R weak");
+    checkNpp(nppiFilterCannyBorder_8u_C1R(dBlur, step, size, offset, dEdges,
+                                          step, size, NPP_FILTER_SOBEL,
+                                          NPP_MASK_SIZE_3_X_3, high, high,
+                                          nppiNormL2, NPP_BORDER_REPLICATE,
+                                          dBuffer),
+             "nppiFilterCannyBorder_8u_C1R strong");
+
+    for (int i = 0; i < kHysteresisSteps; i++)
+    {
+        checkNpp(nppiDilate3x3Border_8u_C1R(dEdges, step, size, offset, dTmp,
+                                            step, size, NPP_BORDER_REPLICATE),
+                 "nppiDilate3x3Border_8u_C1R");
+        checkNpp(nppiAnd_8u_C1R(dTmp, step, dWeak, step, dEdges, step, size),
+                 "nppiAnd_8u_C1R");
+    }
 
     checkCuda(cudaMemcpy2D(FreeImage_GetBits(edges), FreeImage_GetPitch(edges),
                            dEdges, step, width, height,
@@ -136,6 +160,8 @@ float detectEdges(FIBITMAP *gray, FIBITMAP *edges, Npp16s low, Npp16s high,
     nppiFree(dSrc);
     nppiFree(dBlur);
     nppiFree(dEdges);
+    nppiFree(dWeak);
+    nppiFree(dTmp);
     return ms;
 }
 

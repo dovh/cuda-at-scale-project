@@ -6,7 +6,12 @@ Edge detection on a batch of images using the NPP library.
 The program goes over all images in a folder and for each one runs on the GPU:
 
 1. Gaussian blur 5x5 (`nppiFilterGaussBorder_8u_C1R`) to remove noise
-2. Canny edge detection (`nppiFilterCannyBorder_8u_C1R`, Sobel 3x3, L2 norm)
+2. Canny edge detection (`nppiFilterCannyBorder_8u_C1R`, Sobel 3x3, L2 norm), run twice:
+   with low/low for all candidate edge pixels and with high/high for the strong ones
+3. Hysteresis: the strong pixels are grown along the candidate pixels with
+   `nppiDilate3x3Border_8u_C1R` + `nppiAnd_8u_C1R`, 32 times.
+   NPP's own Canny keeps almost none of the weak pixels, so without this step
+   the edges come out broken into short pieces (found by comparing with OpenCV on the CPU).
 
 Images are loaded and saved with FreeImage (converted to 8-bit gray first).
 The edge map of each image is saved as `<name>_edges.png`.
