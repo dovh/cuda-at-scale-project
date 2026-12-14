@@ -1,0 +1,19 @@
+GPU: NVIDIA L4, NPP 11.3.3
+Processing 13 images from data/images_4 (Canny low=30 high=90)
+
+[  1] 4.1.01.tiff       256x256   gpu  72.926 ms  edges  3.63%
+[  2] 4.1.02.tiff       256x256   gpu   0.061 ms  edges  3.80%
+[  3] 4.1.03.tiff       256x256   gpu   0.064 ms  edges  2.55%
+[  4] 4.1.04.tiff       256x256   gpu   0.058 ms  edges  4.97%
+[  5] 4.1.05.tiff       256x256   gpu   0.058 ms  edges  4.90%
+[  6] 4.1.06.tiff       256x256   gpu   0.065 ms  edges  9.47%
+[  7] 4.1.07.tiff       256x256   gpu   0.096 ms  edges  3.25%
+[  8] 4.1.08.tiff       256x256   gpu   0.090 ms  edges  5.05%
+[  9] 4.2.01.tiff       512x512   gpu   0.112 ms  edges  2.27%
+[ 10] 4.2.03.tiff       512x512   gpu   0.118 ms  edges  9.29%
+[ 11] 4.2.05.tiff       512x512   gpu   0.122 ms  edges  5.07%
+[ 12] 4.2.06.tiff       512x512   gpu   0.119 ms  edges  7.08%
+[ 13] 4.2.07.tiff       512x512   gpu   0.120 ms  edges  4.05%
+
+Done: 13 images, 1.8 megapixels, total GPU time 74.01 ms (5.693 ms per image)
+Edge maps saved to data/output
