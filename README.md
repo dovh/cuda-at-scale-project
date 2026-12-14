@@ -11,8 +11,8 @@ The program goes over all images in a folder and for each one runs on the GPU:
 Images are loaded and saved with FreeImage (converted to 8-bit gray first).
 The edge map of each image is saved as `<name>_edges.png`.
 
-Data: 210 images from the USC-SIPI database (https://sipi.usc.edu/database/):
-textures (64), misc (39), aerials (38, up to 2250x2250) and sequences (69 video frames).
+Data: 13 images from the USC-SIPI database (https://sipi.usc.edu/database/), the `4.*`
+images of the misc volume (faces, objects and scenes, 256x256 and 512x512).
 They are stored in `data/images` (TIFF, read directly by FreeImage).
 
 ## How to run
